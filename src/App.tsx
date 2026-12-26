@@ -1,5 +1,4 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { Admin } from "./components/admin/admin";
 import { Participants } from "./components/admin/participants";
 import { Register } from "./components/register";
 import { Login } from "./components/login";
@@ -7,6 +6,7 @@ import { UseAuth } from "./context/auth-context";
 import { Votations } from "./components/admin/votations";
 import { PainelVotation } from "./components/admin/painel-votation";
 import { Vote } from "./components/vote/vote";
+import { AdminHome } from "./components/admin/admin-home";
 
 const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = UseAuth()
@@ -53,7 +53,7 @@ export function App() {
           {/* Rotas protegidas */}
           <Route path="/admin" element={
             <PrivateRoute>
-              <Admin />
+              <AdminHome />
             </PrivateRoute>
           } />
           
