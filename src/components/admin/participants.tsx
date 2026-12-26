@@ -13,34 +13,32 @@ import { useEffect, useState, type FormEvent } from "react"; // Importe FormEven
 import { useParticipants } from "@/context/use-participants";
 import { useNavigate } from "react-router-dom";
 import { UseVote } from "@/context/vote-context";
-
-interface Participant {
-    id: string
-    name: string
-    imageUrl: string
-}
+import { ArrowRight, UserPlus, Users } from "lucide-react";
 
 export function Participants() {
-    const navigate = useNavigate()
-    const { Create } = UseVote()
-
-    // É uma boa prática tipar o estado para ter autocomplete e segurança
-    const { participants, ListParticipants }: { participants: Participant[], ListParticipants: () => void } = useParticipants()
     const [selectedParticipants, setSelectedParticipants] = useState<string[]>([])
     const [isCreatingVote, setIsCreatingVote] = useState(false)
     const [voteTitle, setVoteTitle] = useState('')
 
+    const navigate = useNavigate()
+
+    const { Create } = UseVote()
+
+    const { participants, ListParticipants } = useParticipants()
+    
     useEffect(() => {
         ListParticipants()
     }, [ListParticipants])
 
     async function handleCreateVote(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
+
         setIsCreatingVote(true)
 
         if (selectedParticipants.length < 2 || selectedParticipants.length > 3) {
             alert('Você precisa selecionar entre 2 e 3 participantes para criar uma votação')
             setIsCreatingVote(false)
+
             return
         }
 
@@ -53,18 +51,16 @@ export function Participants() {
         try {
             const { newVote } = await Create({ title: voteTitle, participantIds: selectedParticipants })
             
-            console.log('Votação criada com sucesso!')
             alert('Votação criada com sucesso!')
 
             navigate(`/painel-votation/${newVote.id}`)
             
-            // Limpa o estado após o sucesso
             setSelectedParticipants([])
             setVoteTitle('')
             
         } catch (error) {
             console.error("Erro detalhado ao criar votação:", error)
-            alert('Erro ao criar votação. Verifique o console para mais detalhes.')
+            alert('Erro ao criar votação. Verifique o console para mais detalhes')
         } finally {
             setIsCreatingVote(false)
         }
@@ -72,7 +68,6 @@ export function Participants() {
 
     function handleParticipantSelection(participantId: string) {
         setSelectedParticipants(prev => {
-
             // se o participante ja estiver na lista, remove ele quando clicar
             if (prev.includes(participantId)) {
                 return prev.filter(id => id !== participantId)
@@ -82,120 +77,163 @@ export function Participants() {
             if (prev.length < 3) {
                 return [...prev, participantId]
             }
+
             alert('Você pode selecionar no máximo 3 participantes')
+
             return prev
         })
     }
+
+    const selectedCount = selectedParticipants.length
 
     return (
         <div className="flex h-screen">
             <Sidebar />
 
-            <div className="flex-1 flex flex-col px-5">
-                <header className="mt-[72px]">
-                    <h1 className="text-5xl text-[#111213] font-bold">Participantes</h1>
-                </header>
-                
-                <div className="mt-10 flex justify-between">
-                     <div className="flex flex-col gap-2">
-                        <h3 className="font-medium text-2xl text-[#212121]">Participantes cadastrados</h3>
-                        <span className="font-medium text-[#B5B5C3] uppercase">
-                            {participants.length} participantes | {selectedParticipants.length} selecionados
-                        </span>
-                    </div>
-
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <button type="button" className="bg-[#D818A5] px-12 py-5 text-[#FAFAFA] font-medium rounded-lg cursor-pointer">
-                                Cadastrar participante
-                            </button>
-                        </DialogTrigger>
-                        <DialogContent className="p-0">
-                            <DialogNewParticipant />
-                        </DialogContent>
-                    </Dialog>
-                </div>
-
-                <div className="w-full p-5">
-                    <section className="mt-10 flex flex-col flex-1">
-                        <div className="flex justify-between items-center p-5 bg-[#F3F6F9] rounded-lg">
-                            <h2 className="font-semibold uppercase text-[#464E5F]">Participante</h2>
-                            <h2 className="font-semibold uppercase text-[#B5B5C3]">Seleção</h2>
+            <main className="flex flex-1 flex-col overflow-hidden bg-[#F8F7FC]">
+                <div className="flex flex-1 flex-col gap-8 overflow-auto p-10">
+                    {/* Cabeçalho da página */}
+                    <header className="flex items-end justify-between gap-4">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900">Participantes</h1>
+                            <p className="mt-1 text-sm text-[#5D7285]">
+                                {participants.length} {participants.length === 1 ? 'participante cadastrado' : 'participantes cadastrados'}
+                                {' · '}
+                                Selecione de 2 a 3 para criar uma votação
+                            </p>
                         </div>
 
-                       <div className="flex-1 overflow-y-auto max-h-[500px]">
-                         {participants.map((participant) => (
-                            <div 
-                                key={participant.id}
-                                className={`flex justify-between items-center p-5 border-b ${
-                                    selectedParticipants.includes(participant.id) 
-                                        ? 'bg-[#7C5AED]/10 border-[#7C5AED]' 
-                                        : 'bg-white hover:bg-gray-50'
-                                }`}
-                            >
-                                <ParticipantItem participant={participant} />
-                                
+                        <Dialog>
+                            <DialogTrigger asChild>
                                 <button
-                                    onClick={() => handleParticipantSelection(participant.id)}
-                                    className={`px-4 py-2 rounded-lg font-medium cursor-pointer transition-colors ${
-                                        selectedParticipants.includes(participant.id)
-                                            ? 'bg-[#7C5AED] text-white'
-                                            : 'bg-gray-200 text-gray-700'
-                                    }`}
+                                    type="button"
+                                    className="flex items-center gap-2 rounded-lg bg-[#D818A5] px-4 py-2.5 text-sm font-medium text-[#FAFAFA] shadow-sm cursor-pointer transition-colors hover:bg-[#C01694]"
                                 >
-                                    {selectedParticipants.includes(participant.id) ? 'Selecionado' : 'Selecionar'}
+                                    <UserPlus className="size-4" />
+                                    Cadastrar participante
                                 </button>
-                            </div>
-                        ))}
-                       </div>
-                    </section>
+                            </DialogTrigger>
+                            <DialogContent className="p-0">
+                                <DialogNewParticipant />
+                            </DialogContent>
+                        </Dialog>
+                    </header>
+
+                    {participants.length > 0 ? (
+                        <section className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-5">
+                            {participants.map((participant) => (
+                                <ParticipantItem
+                                    key={participant.id}
+                                    participant={participant}
+                                    selected={selectedParticipants.includes(participant.id)}
+                                    onToggle={() => handleParticipantSelection(participant.id)}
+                                />
+                            ))}
+                        </section>
+                    ) : (
+                        // Estado vazio
+                        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+                            <span className="flex size-12 items-center justify-center rounded-full bg-[#EDE7FE] text-[#7C5AED]">
+                                <Users className="size-6" />
+                            </span>
+                            <p className="font-semibold text-gray-900">Nenhum participante cadastrado</p>
+                            <p className="text-sm text-[#5D7285]">Cadastre participantes para poder criar uma votação.</p>
+                        </div>
+                    )}
                 </div>
 
-                {/* Apenas mostra o botão para abrir o modal de criaçãp de voto se houver participantes selecionados */}
-                {selectedParticipants.length >= 2 && (
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <button 
-                                type="button"
-                                className="bg-[#D818A5] px-12 py-5 text-[#FAFAFA] font-medium rounded-lg cursor-pointer h-16 mt-auto self-end mb-7"
-                            >
-                                Criar votação ({selectedParticipants.length} participantes)
-                            </button>
-                        </DialogTrigger>
-                        <DialogContent className="p-0">
-                            <form onSubmit={handleCreateVote} className="flex flex-col justify-between w-lg px-8 py-6 h-68 gap-4">
-                                <DialogTitle>
-                                    Escolha um título para a sua votação
-                                </DialogTitle>
-                                <input
-                                    className="bg-[#CCBFF8]/20 w-full h-[62px] rounded-lg placeholder:text-[#333333] px-5 py-6"
-                                    placeholder="Escreva algum titulo..."
-                                    name="title"  
-                                    type="text"
-                                    value={voteTitle}
-                                    onChange={(e) => setVoteTitle(e.target.value)}
-                                    required
-                                />
-                                <div className="flex justify-end gap-2">
-                                    {/* botão para fechar o modal sem submeter */}
-                                    <DialogClose asChild>
-                                        <button type="button" className="bg-gray-200 px-8 py-4 text-gray-800 font-medium rounded-lg">
-                                            Cancelar
-                                        </button>
-                                    </DialogClose>
+                {/* Barra inferior com o progresso da seleção */}
+                {participants.length > 0 && (
+                    <footer className="flex items-center justify-between gap-4 border-t border-gray-200 bg-white px-10 py-4">
+                        <div className="flex items-center gap-4">
+                            <div className="flex gap-1.5">
+                                {[0, 1, 2].map((i) => (
+                                    <span
+                                        key={i}
+                                        className={`h-1.5 w-8 rounded-full transition-colors ${
+                                            i < selectedCount ? 'bg-[#7C5AED]' : 'bg-gray-200'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                            <span className="text-sm text-[#5D7285]">
+                                <strong className="font-semibold text-gray-900">{selectedCount} de 3</strong> selecionados
+                                {selectedCount < 2 && ` · faltam ${2 - selectedCount} para criar`}
+                            </span>
+                            {selectedCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedParticipants([])}
+                                    className="text-sm font-medium text-[#7C5AED] cursor-pointer hover:underline"
+                                >
+                                    Limpar seleção
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Apenas mostra o botao para abrir o modal de criação de voto se houver participantes selecionados */}
+                        {selectedCount >= 2 ? (
+                            <Dialog>
+                                <DialogTrigger asChild>
                                     <button
-                                        type="submit" 
-                                        disabled={isCreatingVote}
-                                        className="bg-[#7C5AED] px-8 py-4 text-[#FAFAFA] font-medium rounded-lg cursor-pointer disabled:opacity-50"
+                                        type="button"
+                                        className="flex items-center gap-2 rounded-lg bg-[#D818A5] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] shadow-sm cursor-pointer transition-colors hover:bg-[#C01694]"
                                     >
-                                        {isCreatingVote ? 'Criando...' : 'Confirmar Votação'}
+                                        Criar votação
+                                        <ArrowRight className="size-4" />
                                     </button>
-                                </div>
-                            </form>
-                        </DialogContent>
-                    </Dialog>
+                                </DialogTrigger>
+                                <DialogContent className="p-0">
+                                    <form onSubmit={handleCreateVote} className="flex flex-col w-lg px-8 py-6 gap-5">
+                                        <div className="flex flex-col gap-1">
+                                            <DialogTitle>
+                                                Escolha um título para a sua votação
+                                            </DialogTitle>
+                                            <p className="text-sm text-[#5D7285]">
+                                                {selectedCount} participantes selecionados
+                                            </p>
+                                        </div>
+                                        <input
+                                            autoFocus
+                                            className="w-full h-12 rounded-lg border border-gray-200 bg-[#F8F7FC] px-4 outline-none transition-all placeholder:text-gray-400 focus:border-[#7C5AED] focus:ring-2 focus:ring-[#7C5AED]/20"
+                                            placeholder="Escreva algum titulo..."
+                                            name="title"  
+                                            type="text"
+                                            value={voteTitle}
+                                            onChange={(e) => setVoteTitle(e.target.value)}
+                                            required
+                                        />
+                                        <div className="flex justify-end gap-2">
+                                            {/* botão para fechar o modal*/}
+                                            <DialogClose asChild>
+                                                <button type="button" className="rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 cursor-pointer transition-colors hover:bg-gray-50">
+                                                    Cancelar
+                                                </button>
+                                            </DialogClose>
+                                            <button
+                                                type="submit"
+                                                disabled={isCreatingVote}
+                                                className="rounded-lg bg-[#7C5AED] px-5 py-2.5 text-sm font-medium text-[#FAFAFA] cursor-pointer transition-colors hover:bg-[#6D4AE0] disabled:opacity-50"
+                                            >
+                                                {isCreatingVote ? 'Criando...' : 'Confirmar Votação'}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                        ) : (
+                            <button
+                                type="button"
+                                disabled
+                                className="flex items-center gap-2 rounded-lg bg-gray-200 px-5 py-2.5 text-sm font-medium text-gray-500"
+                            >
+                                Criar votação
+                                <ArrowRight className="size-4" />
+                            </button>
+                        )}
+                    </footer>
                 )}
-            </div>
+            </main>
         </div>
     )
 }
