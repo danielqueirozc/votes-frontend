@@ -14,10 +14,9 @@ interface WebSocketContextType {
   subscribe: (event: string, callback: (data: any) => void) => () => void
 }
 
-// context
 const WebSocketContext = createContext<WebSocketContextType | null>(null)
 
-// URL do WebSocket
+// URL do websocket
 const WS_URL = env.VITE_WS_URL
 
 export function WebSocketProvider({ children }: { children: ReactNode }) {
@@ -26,7 +25,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
   const [lastMessage, setLastMessage] = useState<WebSocketMessage | null>(null)
   const [subscribers, setSubscribers] = useState<Map<string, Set<Function>>>(new Map())
 
-  // conectar WebSocket
+  // conectar websocket
   useEffect(() => {
     let socket: WebSocket | null = null
     let reconnectTimeout: NodeJS.Timeout
@@ -34,7 +33,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     const connect = () => {
       try {
         socket = new WebSocket(WS_URL)
-
+        
         socket.onopen = () => {
           setIsConnected(true)
           setWs(socket)
