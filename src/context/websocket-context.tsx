@@ -69,7 +69,7 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
           reconnectTimeout = setTimeout(connect, 3000)
         }
 
-        socket.onerror = (error) => {
+        socket.onerror = () => {
           setIsConnected(false)
         }
       } catch (error) {
