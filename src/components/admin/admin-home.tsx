@@ -17,17 +17,20 @@ export function AdminHome() {
            <div className="flex-1 relative h-screen overflow-auto">
                 <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
                     <div className="flex flex-col gap-10 w-85 text-center">
-                        <img 
+                        <img
                             src="/eye.png"
                             className="w-50 h-50 mx-auto"
                             alt="olho ilustrativo" 
                         />
 
-                        <strong className="text-[#727579] text-[22px]">
+                        <strong className="text-[#727579] text-xl">
                             Nenhuma votação cadastrada
                         </strong>
 
-                        <button onClick={handleClick } className="bg-[#D818A5] text-[#FAFAFA] font-medium w-full h-16 px-12 py-5 rounded-lg cursor-pointer">    
+                        <button 
+                            onClick={handleClick } 
+                            className="bg-[#D818A5] text-[#FAFAFA] font-medium w-full h-16 px-12 py-5 rounded-lg cursor-pointer"
+                        >    
                             <Link to="/participants">Criar nova votação</Link> 
                         </button>
                     </div>
