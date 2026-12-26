@@ -21,7 +21,7 @@ export function PainelVotation() {
   const [isClosing, setIsClosing] = useState(false)
   
   const { ListById, voteData, lastCreatedVoteLink, CloseVote } = UseVote()
-  const { isConnected, lastMessage } = useWebSocket()
+  const { lastMessage } = useWebSocket()
  
   useEffect(() => {
     if (id) {
