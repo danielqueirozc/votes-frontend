@@ -62,7 +62,7 @@ export function PainelVotation() {
     }
   }, [voteData])
 
-  // ✅ PROCESSAR MENSAGENS DO WEBSOCKET
+  ////////////  PROCESSAR MENSAGENS DO WEBSOCKET///////////
   useEffect(() => {
     if (!lastMessage) return
     
