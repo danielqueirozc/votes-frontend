@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 import { useDropzone } from "react-dropzone"
-import axios from "axios"
+import { api } from "@/lib/axios"
 
 interface FileUploadProps {
   onFileUploaded: (url: string) => void
@@ -28,7 +28,7 @@ export function FileUpload({ onFileUploaded }: FileUploadProps) {
 
         console.log("📤 Enviando arquivo:", uploadedFile.name)
         
-        const response = await axios.post("http://localhost:4000/upload", formData, {
+        const response = await api.post("/upload", formData, {
           headers: {
             "Content-Type": "multipart/form-data",
           },
