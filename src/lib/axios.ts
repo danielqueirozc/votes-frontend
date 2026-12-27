@@ -1,8 +1,9 @@
 import type { ParticipantType, RegisterType, LoginType, VoteType } from '@/@types'
 import axios from 'axios'
+import { env } from '@/env'
 
 export const api = axios.create({
-    baseURL: 'http://localhost:4000',
+    baseURL: env.VITE_API_URL
 })
 
 api.interceptors.request.use((config) => {
